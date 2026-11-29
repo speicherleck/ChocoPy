@@ -1,0 +1,35 @@
+---
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: ruff check
+        run: nix develop --command ruff check .
+
+      - name: ruff format
+        run: nix develop --command ruff format --check .
+  test:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: uv sync
+        run: nix develop --command uv sync --all-groups
+
+      - name: uv run pytest
+        run: nix develop --command uv run pytest --quiet
+
+name: CI
+
+'on':
+  pull_request: null
+  push:
+    branches: [trunk]

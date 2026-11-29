@@ -1,0 +1,9 @@
+* eol=lf text=auto
+
+*.nix   text
+*.py    text diff=python
+*.toml  text
+*.yml   text
+
+flake.lock text linguist-generated
+uv.lock    text linguist-generated
