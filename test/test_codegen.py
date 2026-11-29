@@ -1,8 +1,7 @@
 import pytest
+from chocopy.codegen import INT_MAX, INT_MIN, build_module, jit_execute
 from hypothesis import given, settings
 from hypothesis import strategies as st
-
-from chocopy.codegen import INT_MAX, INT_MIN, build_module, jit_execute
 
 
 def test_codegen_emits_return_of_literal():

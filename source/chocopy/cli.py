@@ -1,5 +1,4 @@
 import typer
-
 from rich.console import Console
 from rich.syntax import Syntax
 

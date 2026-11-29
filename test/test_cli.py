@@ -1,6 +1,5 @@
-from typer.testing import CliRunner
-
 from chocopy.cli import compiler
+from typer.testing import CliRunner
 
 runner = CliRunner()
 

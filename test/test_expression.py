@@ -1,6 +1,5 @@
 from chocopy.parser import evaluate_expression
-from hypothesis import strategies
-from hypothesis import given
+from hypothesis import given, strategies
 
 
 @given(strategies.integers())
