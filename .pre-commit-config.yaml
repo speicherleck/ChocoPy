@@ -17,7 +17,7 @@ repos:
         pass_filenames: false
 
       - always_run: true
-        entry: bash -c 'nix fmt && git diff --exit-code'
+        entry: bash -c 'nix fmt && git diff --exit-code -- "*.nix"'
         id: nix-fmt
         language: system
         name: nix fmt

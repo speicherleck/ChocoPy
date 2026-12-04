@@ -1,36 +1,35 @@
+from pathlib import Path
+
 import typer
+from lark.exceptions import LarkError
 from rich.console import Console
-from rich.syntax import Syntax
 
-from chocopy.errors import IntegerOutOfRangeError
-from chocopy.llvm import build_module, jit_execute
-from chocopy.syntax import evaluate_expression
-
-console = Console()
+from chocopy.syntax import parse_file
 
 compiler = typer.Typer(help="ChocoPy compiler")
 
+console = Console()
+
+_PATH_ARG = typer.Argument(
+    ...,
+    exists=True,
+    help="ChocoPy source file to compile",
+    readable=True,
+)
+
 
 @compiler.command()
-def main(
-    expression: str = typer.Argument("42", help="Expression to compile and run"),
-    no_run: bool = typer.Option(False, "--no-run", help="Emit LLVM IR only"),
-) -> None:
-    value = evaluate_expression(expression)
-
+def main(path: Path = _PATH_ARG) -> None:
     try:
-        module = build_module(value)
-    except IntegerOutOfRangeError as error:
-        console.print(f"[bold red]Error:[/] {error}")
+        tree = parse_file(path)
+    except LarkError as error:
+        console.print(f"[bold red]Parse error:[/] {error}")
 
         raise typer.Exit(code=1) from error
 
-    console.print(Syntax(str(module), "llvm", theme="ansi_dark"))
+    console.print(f"[bold green]Parsed:[/] {path!s}", soft_wrap=True)
 
-    if not no_run:
-        result = jit_execute(module)
-
-        console.print(f"[bold green]Result:[/] {result}")
+    console.print(tree.pretty())
 
 
 if __name__ == "__main__":
