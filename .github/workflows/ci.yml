@@ -30,6 +30,22 @@ jobs:
 name: CI
 
 'on':
-  pull_request: null
+  pull_request:
+    paths:
+      - .github/workflows/ci.yml
+      - source/**
+      - test/**
+      - flake.lock
+      - flake.nix
+      - pyproject.toml
+      - uv.lock
   push:
     branches: [trunk]
+    paths:
+      - .github/workflows/ci.yml
+      - source/**
+      - test/**
+      - flake.lock
+      - flake.nix
+      - pyproject.toml
+      - uv.lock
