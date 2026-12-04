@@ -1,4 +1,5 @@
 from chocopy.cli.compiler import compiler
+from chocopy.llvm import INT_BITS
 from typer.testing import CliRunner
 
 runner = CliRunner()
@@ -23,7 +24,7 @@ def test_cli_no_run_skips_execution():
 
 
 def test_cli_rejects_out_of_range_literal():
-    result = runner.invoke(compiler, [str(2**40)])
+    result = runner.invoke(compiler, [str(2 ** (INT_BITS - 1))])
 
     assert result.exit_code == 1
 
