@@ -1,0 +1,32 @@
+---
+
+repos:
+  - hooks:
+      - always_run: true
+        entry: ruff check .
+        id: ruff-check
+        language: system
+        name: ruff check
+        pass_filenames: false
+
+      - always_run: true
+        entry: ruff format --check .
+        id: ruff-format
+        language: system
+        name: ruff format check
+        pass_filenames: false
+
+      - always_run: true
+        entry: uv run pytest --quiet
+        id: uv-run-pytest
+        language: system
+        name: pytest
+        pass_filenames: false
+
+      - always_run: true
+        entry: bash -c 'nix fmt && git diff --exit-code'
+        id: nix-fmt
+        language: system
+        name: nix format check
+        pass_filenames: false
+    repo: local

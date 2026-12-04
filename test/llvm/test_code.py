@@ -14,8 +14,8 @@ def test_jit_executes_simplest_expression():
     assert jit_execute(build_module(42)) == 42
 
 
-@settings(max_examples=8)
 @given(st.integers(min_value=INT_MIN, max_value=INT_MAX))
+@settings(max_examples=8)
 def test_jit_roundtrip(n: int):
     assert jit_execute(build_module(n)) == n
 

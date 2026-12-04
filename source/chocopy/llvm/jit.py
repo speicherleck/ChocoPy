@@ -12,6 +12,7 @@ def jit_execute(module) -> int:
     target_machine = target.create_target_machine()
 
     llvm_module = binding.parse_assembly(str(module))
+
     llvm_module.verify()
 
     with binding.create_mcjit_compiler(llvm_module, target_machine) as engine:
