@@ -33,12 +33,12 @@ top_item:
 top_item_list: LINE_BREAK* top_item (LINE_BREAK* top_item)* LINE_BREAK*
 
 class_body:
-    | "pass" LINE_BREAK
-    | (function_definition | variable_definition)+
+    | LINE_BREAK* "pass" LINE_BREAK
+    | LINE_BREAK* (function_definition | variable_definition) (LINE_BREAK* (function_definition | variable_definition))*
 
 class_definition: "class" IDENTIFIER "(" IDENTIFIER ")" ":" LINE_BREAK INDENT class_body DEDENT
 
-function_body: function_body_item (LINE_BREAK* function_body_item)* LINE_BREAK*
+function_body: LINE_BREAK* function_body_item (LINE_BREAK* function_body_item)* LINE_BREAK*
 
 function_body_item:
     | function_definition
@@ -62,7 +62,7 @@ typed_variable: IDENTIFIER ":" type
 
 variable_definition: typed_variable "=" literal LINE_BREAK
 
-block: LINE_BREAK INDENT statement+ DEDENT
+block: LINE_BREAK INDENT LINE_BREAK* statement+ DEDENT
 
 simple_statement:
     | "pass"
