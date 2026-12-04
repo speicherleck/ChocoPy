@@ -1,4 +1,4 @@
-from chocopy.parser import evaluate_expression
+from chocopy.syntax import evaluate_expression
 from hypothesis import given, strategies
 
 

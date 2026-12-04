@@ -2,12 +2,13 @@ import typer
 from rich.console import Console
 from rich.syntax import Syntax
 
-from chocopy.codegen import build_module, jit_execute
-from chocopy.parser import evaluate_expression
-
-compiler = typer.Typer()
+from chocopy.errors import IntegerOutOfRangeError
+from chocopy.llvm import build_module, jit_execute
+from chocopy.syntax import evaluate_expression
 
 console = Console()
+
+compiler = typer.Typer(help="ChocoPy compiler")
 
 
 @compiler.command()
@@ -19,8 +20,8 @@ def main(
 
     try:
         module = build_module(value)
-    except ValueError as error:
-        console.print(f"[bold red]error:[/] {error}")
+    except IntegerOutOfRangeError as error:
+        console.print(f"[bold red]Error:[/] {error}")
 
         raise typer.Exit(code=1) from error
 
@@ -29,7 +30,7 @@ def main(
     if not no_run:
         result = jit_execute(module)
 
-        console.print(f"[bold green]result:[/] {result}")
+        console.print(f"[bold green]Result:[/] {result}")
 
 
 if __name__ == "__main__":

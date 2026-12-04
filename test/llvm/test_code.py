@@ -1,5 +1,5 @@
 import pytest
-from chocopy.codegen import INT_MAX, INT_MIN, build_module, jit_execute
+from chocopy.llvm import INT_MAX, INT_MIN, build_module, jit_execute
 from hypothesis import given, settings
 from hypothesis import strategies as st
 

@@ -29,7 +29,7 @@ version         = "0.0.0"
 
 [project.scripts]
 
-chocopy = "chocopy.cli:compiler"
+chocopy = "chocopy.__main__:main"
 
 [tool.hatch.build.targets.wheel]
 

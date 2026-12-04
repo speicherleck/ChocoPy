@@ -1,4 +1,4 @@
-from chocopy.cli import compiler
+from chocopy.cli.compiler import compiler
 from typer.testing import CliRunner
 
 runner = CliRunner()
@@ -10,7 +10,7 @@ def test_cli_compiles_and_runs_42():
     assert result.exit_code == 0
 
     assert "ret i32 42" in result.output
-    assert "result: 42" in result.output
+    assert "Result: 42" in result.output
 
 
 def test_cli_no_run_skips_execution():
@@ -19,7 +19,7 @@ def test_cli_no_run_skips_execution():
     assert result.exit_code == 0
 
     assert "ret i32 7" in result.output
-    assert "result:" not in result.output
+    assert "Result:" not in result.output
 
 
 def test_cli_rejects_out_of_range_literal():

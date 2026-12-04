@@ -17,13 +17,17 @@
       devShells = forAllSystems (p: {
         default = p.mkShell {
           packages = with p; [
+            direnv
             python314
             ruff
+            stdenv.cc.cc.lib
             uv
-            direnv
+            zlib
           ];
 
           shellHook = ''
+            export LD_LIBRARY_PATH="${p.stdenv.cc.cc.lib}/lib:${p.zlib}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
             if [ -f .venv/bin/activate ]; then
               source .venv/bin/activate
 
