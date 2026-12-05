@@ -1,0 +1,136 @@
+%declare DEDENT INDENT
+
+%ignore SPACE
+
+%ignore /#[^\n]*/
+
+%import common.WS_INLINE -> SPACE
+
+IDENTIFIER:        /[a-zA-Z_][a-zA-Z0-9_]*/
+IDENTIFIER_STRING: STRING
+INTEGER:           /0|[1-9][0-9]*/
+LINE_BREAK:        (/\r?\n[\t ]*/)+
+STRING:            /"[^"\\]*(\\.[^"\\]*)*"/
+
+?and_expression:
+    | and_expression "and" not_expression
+    | not_expression
+
+arguments: expression ("," expression)* [","]
+
+?atom_expression:
+    | IDENTIFIER "(" [arguments] ")" -> function_call
+    | atom_expression "." IDENTIFIER -> attribute_access
+    | atom_expression "." IDENTIFIER "(" [arguments] ")" -> method_call
+    | atom_expression "[" expression "]" -> subscription
+    | primary
+
+block: LINE_BREAK INDENT LINE_BREAK* statement+ DEDENT
+
+class_body:
+    | LINE_BREAK* "pass" LINE_BREAK
+    | LINE_BREAK* (function_definition | variable_definition) (LINE_BREAK* (function_definition | variable_definition))*
+
+class_definition: "class" IDENTIFIER ["(" IDENTIFIER ")"] ":" LINE_BREAK INDENT class_body DEDENT
+
+?comparison:
+    | comparison comparison_operator sum_expression
+    | sum_expression
+
+!comparison_operator:
+    | "!="
+    | "<"
+    | "<="
+    | "=="
+    | ">"
+    | ">="
+    | "is"
+
+?expression: or_expression
+
+function_body: LINE_BREAK* function_body_item (LINE_BREAK* function_body_item)* LINE_BREAK*
+
+function_body_item:
+    | function_definition
+    | global_declaration
+    | nonlocal_declaration
+    | statement
+    | variable_definition
+
+function_definition: "def" IDENTIFIER "(" [typed_variable ("," typed_variable)*] ")" ["->" type] ":" LINE_BREAK INDENT function_body DEDENT
+
+global_declaration: "global" IDENTIFIER LINE_BREAK
+
+literal:
+    | "False"
+    | "None"
+    | "True"
+    | IDENTIFIER_STRING
+    | INTEGER
+    | STRING
+
+nonlocal_declaration: "nonlocal" IDENTIFIER LINE_BREAK
+
+?not_expression:
+    | "not" not_expression -> not_operation
+    | comparison
+
+?or_expression:
+    | and_expression
+    | or_expression "or" and_expression
+
+?primary:
+    | "(" expression ")"
+    | "[" [arguments] "]" -> list_literal
+    | IDENTIFIER
+    | literal
+
+?product_expression:
+    | product_expression ("*" | "//" | "%") unary_expression
+    | unary_expression
+
+program: top_item_list?
+
+simple_statement:
+    | "pass"
+    | "return" [expression]
+    | expression
+    | target ("=" target)* "=" expression
+
+?start: program
+
+statement:
+    | "for" IDENTIFIER "in" expression ":" block
+    | "if" expression ":" block ("elif" expression ":" block)* ["else" ":" block]
+    | "while" expression ":" block
+    | simple_statement LINE_BREAK
+
+?sum_expression:
+    | product_expression
+    | sum_expression ("+" | "-") product_expression
+
+target:
+    | IDENTIFIER -> target_identifier
+    | atom_expression "." IDENTIFIER -> target_attribute
+    | atom_expression "[" expression "]" -> target_subscription
+
+top_item:
+    | class_definition
+    | function_definition
+    | statement
+    | variable_definition
+
+top_item_list: LINE_BREAK* top_item (LINE_BREAK* top_item)* LINE_BREAK*
+
+type:
+    | "[" type "]"
+    | IDENTIFIER
+    | IDENTIFIER_STRING
+
+typed_variable: IDENTIFIER ":" type
+
+?unary_expression:
+    | "-" unary_expression -> neg
+    | atom_expression
+
+variable_definition: typed_variable "=" literal LINE_BREAK

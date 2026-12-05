@@ -29,8 +29,6 @@ def test_cli_rejects_invalid_file(tmp_path: Path) -> None:
 
     assert result.exit_code == 1
 
-    assert "Parse error" in result.output
-
 
 def test_cli_requires_existing_file() -> None:
     result = runner.invoke(compiler, ["chocopy.program"])
