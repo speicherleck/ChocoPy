@@ -3,7 +3,7 @@
 build-backend = "hatchling.build"
 
 requires = [
-    "hatchling"
+    "hatchling",
 ]
 
 [dependency-groups]
@@ -35,11 +35,17 @@ chocopy = "chocopy.__main__:main"
 [tool.hatch.build.targets.wheel]
 
 packages = [
-    "source/chocopy"
+    "source/chocopy",
+]
+
+[tool.ruff]
+
+extend-exclude = [
+    "examples",
 ]
 
 [tool.pytest.ini_options]
 
 testpaths = [
-    "test"
+    "test",
 ]

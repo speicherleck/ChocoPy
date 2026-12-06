@@ -3,14 +3,12 @@ from pathlib import Path
 import typer
 from lark.exceptions import LarkError
 from rich.console import Console
+from rich.markup import escape
 
 from chocopy.diagnostics import DiagnosticManager
 from chocopy.io import read_source
 from chocopy.syntax import parse_program
-
-compiler = typer.Typer()
-
-console = Console()
+from chocopy.types import TypeChecker
 
 _PATH_ARG = typer.Argument(
     ...,
@@ -18,6 +16,15 @@ _PATH_ARG = typer.Argument(
     help="ChocoPy source file to compile.",
     readable=True,
 )
+
+compiler = typer.Typer()
+
+console = Console()
+
+
+def _print_diagnostics(diagnostics: DiagnosticManager, label: str) -> None:
+    for diagnostic in diagnostics:
+        console.print(f"[bold red]{label}:[/] {escape(str(diagnostic))}")
 
 
 @compiler.command()
@@ -31,12 +38,20 @@ def main(path: Path = _PATH_ARG) -> None:
     except LarkError as error:
         diagnostics.error(str(error))
 
-        for diagnostic in diagnostics:
-            console.print(f"[bold red]Parse error:[/] {diagnostic}")
+        _print_diagnostics(diagnostics, "Parse error")
 
         raise typer.Exit(code=1) from error
 
-    console.print(f"[bold green]Parsed:[/] {path!s}", soft_wrap=True)
+    checker = TypeChecker()
+
+    checker.check(tree)
+
+    if checker.diagnostics.has_errors():
+        _print_diagnostics(checker.diagnostics, "Type error")
+
+        raise typer.Exit(code=1)
+
+    console.print(f"[bold green]Parsed and type checked:[/] {path!s}\n", soft_wrap=True)
 
     console.print(tree.pretty())
 

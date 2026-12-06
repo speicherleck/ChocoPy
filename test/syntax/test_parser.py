@@ -11,6 +11,7 @@ class Foo(object):
     def get(self: Foo) -> int:
         return self.x
 """
+
     tree = parse_program(source)
 
     assert tree.data == "program"
@@ -48,6 +49,7 @@ elif y:
 else:
     pass
 """
+
     tree = parse_program(source)
 
     assert tree.data == "program"
@@ -69,6 +71,7 @@ def test_parse_while_loop() -> None:
 while x:
     x = x - 1
 """
+
     tree = parse_program(source)
 
     assert tree.data == "program"

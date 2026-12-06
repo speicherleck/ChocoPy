@@ -53,7 +53,7 @@ class DiagnosticManager:
         line: int | None = None,
         column: int | None = None,
     ) -> None:
-        self.add(Diagnostic(message, Severity.ERROR, line, column))
+        self.add(Diagnostic(message, severity=Severity.ERROR, line=line, column=column))
 
     def warning(
         self,
@@ -62,4 +62,6 @@ class DiagnosticManager:
         line: int | None = None,
         column: int | None = None,
     ) -> None:
-        self.add(Diagnostic(message, Severity.WARNING, line, column))
+        self.add(
+            Diagnostic(message, severity=Severity.WARNING, line=line, column=column)
+        )

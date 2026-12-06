@@ -1,4 +1,4 @@
-class Vector:
+class Vector(object):
     items: [int] = None
 
     size: int = 0
