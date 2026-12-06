@@ -4,7 +4,7 @@ from lark.exceptions import LarkError
 
 
 def test_parse_class_definition() -> None:
-    source = """\
+    source = """
 class Foo(object):
     x: int = 1
 
@@ -18,19 +18,25 @@ class Foo(object):
 
 
 def test_parse_empty_program() -> None:
-    tree = parse_program("")
+    source = """"""
+
+    tree = parse_program(source)
 
     assert tree.data == "program"
 
 
 def test_parse_expression_precedence() -> None:
-    tree = parse_program("x = 1 + 2 * 3\n")
+    source = """
+x = 1 + 2 * 3
+"""
+
+    tree = parse_program(source)
 
     assert tree.data == "program"
 
 
 def test_parse_function_definition() -> None:
-    source = """\
+    source = """
 def add(a: int, b: int) -> int:
     return a + b
 """
@@ -41,7 +47,7 @@ def add(a: int, b: int) -> int:
 
 
 def test_parse_if_statement() -> None:
-    source = """\
+    source = """
 if x:
     pass
 elif y:
@@ -56,18 +62,27 @@ else:
 
 
 def test_parse_rejects_invalid_indentation() -> None:
+    source = """
+if x:
+print(1)
+"""
+
     with pytest.raises(LarkError):
-        parse_program("if x:\nprint(1)\n")
+        parse_program(source)
 
 
 def test_parse_variable_definition() -> None:
-    tree = parse_program("x: int = 42\n")
+    source = """
+x: int = 42
+"""
+
+    tree = parse_program(source)
 
     assert tree.data == "program"
 
 
 def test_parse_while_loop() -> None:
-    source = """\
+    source = """
 while x:
     x = x - 1
 """

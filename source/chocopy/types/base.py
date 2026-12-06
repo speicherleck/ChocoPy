@@ -32,7 +32,9 @@ class ClassType(ChocoPyType):
         super().__init__(name)
 
         self.attributes: list[tuple[str, ChocoPyType]] = []
+
         self.methods: list[tuple[str, FunctionType]] = []
+
         self.parent = parent
 
     def is_assignable_to(self, other: ChocoPyType) -> bool:
@@ -67,6 +69,7 @@ class FunctionType(ChocoPyType):
         super().__init__(self._signature_name(parameters, return_type))
 
         self.parameters = parameters
+
         self.return_type = return_type
 
     @staticmethod
@@ -105,7 +108,11 @@ class MethodType(FunctionType):
 
 
 BOOLEAN = ChocoPyType("boolean")
+
 INTEGER = ChocoPyType("integer")
+
 NONE = ChocoPyType("None")
+
 OBJECT = ClassType("object", None)
+
 STRING = ChocoPyType("string")

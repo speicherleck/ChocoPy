@@ -14,11 +14,15 @@ class TypeEnvironment:
         return_type: ChocoPyType | None = None,
     ):
         self.current_class = current_class
+
         self.local = local if local is not None else Scope()
+
         self.global_scope = global_scope if global_scope is not None else self.local
+
         self.method_environment = (
             method_environment if method_environment is not None else {}
         )
+
         self.return_type = return_type
 
     def with_class(self, class_type: ClassType) -> TypeEnvironment:

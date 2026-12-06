@@ -14,56 +14,56 @@ INTEGER:           /0|[1-9][0-9]*/
 LINE_BREAK:        (/\r?\n[\t ]*/)+
 NONE:              "None"
 OR:                "or"
+PASS:              "pass"
+RETURN:            "return"
 STRING:            /"[^"\\]*(\\.[^"\\]*)*"/
 TRUE:              "True"
 
-?and_expression:
-    | and_expression AND not_expression
+?and_expression: and_expression AND not_expression
     | not_expression
 
 arguments: expression ("," expression)* [","]
 
-?atom_expression:
-    | IDENTIFIER "(" [arguments] ")" -> function_call
-    | atom_expression "." IDENTIFIER -> attribute_access
+?atom_expression: IDENTIFIER "(" [arguments] ")" -> function_call
     | atom_expression "." IDENTIFIER "(" [arguments] ")" -> method_call
+    | atom_expression "." IDENTIFIER -> attribute_access
     | atom_expression "[" expression "]" -> subscription
     | primary
 
 block: LINE_BREAK INDENT LINE_BREAK* statement+ DEDENT
 
-class_body:
-    | LINE_BREAK* PASS LINE_BREAK
-    | LINE_BREAK* (function_definition | variable_definition) (LINE_BREAK* (function_definition | variable_definition))*
-
-class_definition: "class" IDENTIFIER "(" IDENTIFIER ")" ":" LINE_BREAK INDENT class_body DEDENT
-
-?comparison:
-    | sum_expression
-    | sum_expression comparison_operator sum_expression
-
-!comparison_operator:
-    | "!="
-    | "<"
-    | "<="
-    | "=="
-    | ">"
-    | ">="
-    | "is"
-
-definition:
-    | class_definition
+?class_body_element: PASS
     | function_definition
     | variable_definition
 
-?expression:
-    | or_expression
+class_body: class_body_element (LINE_BREAK* class_body_element)* LINE_BREAK*
+
+class_definition: "class" IDENTIFIER "(" IDENTIFIER ")" ":" LINE_BREAK INDENT class_body DEDENT
+
+?comparison: sum_expression
+    | sum_expression comparison_operator sum_expression
+
+!comparison_operator: "!="
+    | "<="
+    | "<"
+    | "=="
+    | ">="
+    | ">"
+    | "is"
+
+definition: class_definition
+    | function_definition
+    | variable_definition
+
+?expression: or_expression
     | or_expression "if" or_expression "else" expression -> conditional_expression
 
-function_body: LINE_BREAK* (function_body_declaration LINE_BREAK*)* statement (LINE_BREAK* statement)* LINE_BREAK*
+?function_body_element: function_body_declaration
+    | statement
 
-function_body_declaration:
-    | function_definition
+function_body: function_body_element (LINE_BREAK* function_body_element)* LINE_BREAK*
+
+function_body_declaration: function_definition
     | global_declaration
     | nonlocal_declaration
     | variable_definition
@@ -72,75 +72,67 @@ function_definition: "def" IDENTIFIER "(" [typed_variable ("," typed_variable)*]
 
 global_declaration: "global" IDENTIFIER LINE_BREAK
 
-literal: NONE | TRUE | FALSE | IDENTIFIER_STRING | INTEGER | STRING
+literal: FALSE
+    | IDENTIFIER_STRING
+    | INTEGER
+    | NONE
+    | STRING
+    | TRUE
 
 nonlocal_declaration: "nonlocal" IDENTIFIER LINE_BREAK
 
-?not_expression:
-    | "not" not_expression -> not_operation
+?not_expression: "not" not_expression -> not_operation
     | comparison
 
-?or_expression:
-    | and_expression
+?or_expression: and_expression
     | or_expression OR and_expression
 
-PASS: "pass"
-
-?primary:
-    | "(" expression ")"
+?primary: "(" expression ")"
     | "[" [arguments] "]" -> list_literal
     | IDENTIFIER
     | literal
 
-?product_expression:
-    | product_expression product_operator unary_expression
+?product_expression: product_expression product_operator unary_expression
     | unary_expression
 
-!product_operator:
-    | "%"
+!product_operator: "%"
     | "*"
     | "//"
 
-program: LINE_BREAK* (definition LINE_BREAK*)* (statement LINE_BREAK*)*
+?program_element: definition
+    | statement
 
-RETURN: "return"
+program: LINE_BREAK* program_element (LINE_BREAK* program_element)* LINE_BREAK*
 
-simple_statement:
-    | PASS
+simple_statement: PASS
     | RETURN [expression]
     | expression
     | target ("=" target)* "=" expression
 
 ?start: program
 
-statement:
-    | "for" IDENTIFIER "in" expression ":" block -> for_statement
+statement: "for" IDENTIFIER "in" expression ":" block -> for_statement
     | "if" expression ":" block ("elif" expression ":" block)* ["else" ":" block] -> if_statement
     | "while" expression ":" block -> while_statement
     | simple_statement LINE_BREAK -> simple_statement_line
 
-?sum_expression:
-    | product_expression
+?sum_expression: product_expression
     | sum_expression sum_operator product_expression
 
-!sum_operator:
-    | "+"
+!sum_operator: "+"
     | "-"
 
-target:
-    | IDENTIFIER -> target_identifier
+target: IDENTIFIER -> target_identifier
     | atom_expression "." IDENTIFIER -> target_attribute
     | atom_expression "[" expression "]" -> target_subscription
 
-type:
-    | "[" type "]"
+type: "[" type "]"
     | IDENTIFIER
     | IDENTIFIER_STRING
 
 typed_variable: IDENTIFIER ":" type
 
-?unary_expression:
-    | "-" unary_expression -> neg
+?unary_expression: "-" unary_expression -> negation
     | atom_expression
 
 variable_definition: typed_variable "=" literal LINE_BREAK

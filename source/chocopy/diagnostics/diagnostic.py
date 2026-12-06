@@ -11,9 +11,9 @@ class Severity(Enum):
 class Diagnostic:
     message: str
 
-    column: int | None = None
-
     line: int | None = None
+
+    column: int | None = None
 
     severity: Severity = Severity.ERROR
 
@@ -53,7 +53,7 @@ class DiagnosticManager:
         line: int | None = None,
         column: int | None = None,
     ) -> None:
-        self.add(Diagnostic(message, severity=Severity.ERROR, line=line, column=column))
+        self.add(Diagnostic(message, line, column, severity=Severity.ERROR))
 
     def warning(
         self,
@@ -62,6 +62,4 @@ class DiagnosticManager:
         line: int | None = None,
         column: int | None = None,
     ) -> None:
-        self.add(
-            Diagnostic(message, severity=Severity.WARNING, line=line, column=column)
-        )
+        self.add(Diagnostic(message, line, column, severity=Severity.WARNING))

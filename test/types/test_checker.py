@@ -3,7 +3,11 @@ from chocopy.types import TypeChecker
 
 
 def test_invalid_variable_definition() -> None:
-    tree = parse_program('x: int = "hello"\n')
+    source = """
+x: int = "hello"
+"""
+
+    tree = parse_program(source)
 
     checker = TypeChecker()
 
@@ -13,7 +17,11 @@ def test_invalid_variable_definition() -> None:
 
 
 def test_valid_variable_definition() -> None:
-    tree = parse_program("x: int = 42\n")
+    source = """
+x: int = 42
+"""
+
+    tree = parse_program(source)
 
     checker = TypeChecker()
 

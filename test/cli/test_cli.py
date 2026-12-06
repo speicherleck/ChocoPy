@@ -7,35 +7,47 @@ runner = CliRunner()
 
 
 def test_cli_parses_valid_file(tmp_path: Path) -> None:
-    source = tmp_path / "program.chocopy"
+    path = tmp_path / "program.chocopy"
 
-    source.write_text("x: int = 42\n")
+    source = """
+x: int = 42
+"""
 
-    result = runner.invoke(compiler, [str(source)])
+    path.write_text(source)
+
+    result = runner.invoke(compiler, [str(path)])
 
     assert result.exit_code == 0
 
-    assert f"Parsed and type checked: {source}" in result.output
+    assert f"Parsed and type checked: {path}" in result.output
 
     assert "program" in result.output
 
 
 def test_cli_rejects_invalid_file(tmp_path: Path) -> None:
-    source = tmp_path / "program.chocopy"
+    path = tmp_path / "program.chocopy"
 
-    source.write_text("def foo(\n")
+    source = """
+def foo()
+"""
 
-    result = runner.invoke(compiler, [str(source)])
+    path.write_text(source)
+
+    result = runner.invoke(compiler, [str(path)])
 
     assert result.exit_code == 1
 
 
 def test_cli_rejects_type_error(tmp_path: Path) -> None:
-    source = tmp_path / "program.chocopy"
+    path = tmp_path / "program.chocopy"
 
-    source.write_text('x: int = "hello"\n')
+    source = """
+x: int = "hello"
+"""
 
-    result = runner.invoke(compiler, [str(source)])
+    path.write_text(source)
+
+    result = runner.invoke(compiler, [str(path)])
 
     assert result.exit_code == 1
 

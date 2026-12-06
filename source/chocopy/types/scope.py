@@ -12,8 +12,11 @@ class Symbol:
 class Scope:
     def __init__(self, parent: Scope | None = None):
         self.global_names: set[str] = set()
+
         self.nonlocal_names: set[str] = set()
+
         self.parent = parent
+
         self.symbols: dict[str, Symbol] = {}
 
     def define(self, name: str, type_: ChocoPyType) -> None:
