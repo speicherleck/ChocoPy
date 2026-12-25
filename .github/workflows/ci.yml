@@ -1,20 +1,7 @@
 ---
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: cachix/install-nix-action@v32
-
-      - name: ruff check
-        run: nix develop --command ruff check .
-
-      - name: ruff format
-        run: nix develop --command ruff format --check .
-  test:
-    needs: check
+  audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,10 +11,151 @@ jobs:
       - name: uv sync
         run: nix develop --command uv sync --all-groups
 
-      - name: uv run pytest
-        run: nix develop --command uv run pytest --quiet
+      - name: bandit
+        run: nix develop --command uv run bandit --recursive source
 
-name: CI
+      - name: pip-audit
+        run: nix develop --command uv run pip-audit
+  binary:
+    needs: [smoke, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: uv sync
+        run: nix develop --command uv sync --all-groups
+
+      - name: pyinstaller
+        run: |
+          nix develop --command uv run pyinstaller --add-data "source/chocopy/syntax/lark/chocopy.lark:chocopy/syntax/lark" --name chocopy-linux-x86_64 --onefile  source/chocopy/__main__.py
+
+      - name: upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: chocopy-linux-x86_64
+          path: dist/chocopy-linux-x86_64
+  build:
+    needs: [smoke, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: uv sync
+        run: nix develop --command uv sync --all-groups
+
+      - name: uv build
+        run: nix develop --command uv build
+
+      - name: upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-packages
+          path: dist
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: ruff check
+        run: nix develop --command ruff check source test
+
+      - name: ruff format check
+        run: nix develop --command ruff format --check source test
+
+      - name: nix fmt check
+        run: nix fmt -- --ci
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: uv sync locked
+        run: nix develop --command uv sync --all-groups --locked
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [binary, build]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: download packages
+        uses: actions/download-artifact@v4
+        with:
+          name: python-packages
+          path: dist
+
+      - name: download binary
+        uses: actions/download-artifact@v4
+        with:
+          name: chocopy-linux-x86_64
+          path: dist
+
+      - name: create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+  smoke:
+    needs: [check, lock, typecheck]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: uv sync
+        run: nix develop --command uv sync --all-groups
+
+      - name: run examples
+        run: |
+          for example in examples/*.py; do
+            echo "=== $example ==="
+
+            nix develop --command uv run chocopy "$example" || true
+          done
+  test:
+    needs: [check, lock, typecheck]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: uv sync
+        run: nix develop --command uv sync --all-groups
+
+      - name: pytest with coverage
+        run: nix develop --command uv run pytest --cov=chocopy --cov-report=xml --cov-fail-under=32
+
+      - name: upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: uv sync
+        run: nix develop --command uv sync --all-groups
+
+      - name: mypy
+        run: nix develop --command uv run mypy source
+
+name: CI/CD
 
 'on':
   pull_request:
@@ -35,6 +163,7 @@ name: CI
       - .github/workflows/ci.yml
       - source/**
       - test/**
+      - examples/**
       - flake.lock
       - flake.nix
       - pyproject.toml
@@ -45,7 +174,10 @@ name: CI
       - .github/workflows/ci.yml
       - source/**
       - test/**
+      - examples/**
       - flake.lock
       - flake.nix
       - pyproject.toml
       - uv.lock
+    tags: ['v*']
+  workflow_dispatch: null

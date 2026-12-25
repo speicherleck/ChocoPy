@@ -9,8 +9,13 @@ requires = [
 [dependency-groups]
 
 development = [
+    "bandit>=1.8",
     "hypothesis>=6",
+    "mypy>=1.13",
+    "pip-audit>=2.7",
     "pre-commit>=4.7",
+    "pyinstaller>=6.11",
+    "pytest-cov>=6",
     "pytest>=9",
 ]
 

@@ -106,9 +106,9 @@ class TypeChecker:
     def _collect_class_definition(
         self, environment: TypeEnvironment, node: Tree
     ) -> None:
-        class_name = node.children[0].value
+        class_name = self._token(node.children[0]).value
 
-        parent_name = node.children[1].value
+        parent_name = self._token(node.children[1]).value
 
         parent = environment.local.lookup(parent_name)
 
@@ -162,7 +162,7 @@ class TypeChecker:
     ) -> None:
         typed_variable = node.children[0]
 
-        name = typed_variable.children[0].value
+        name = self._token(typed_variable.children[0]).value
 
         variable_type = self.visit(environment, typed_variable.children[1])
 
@@ -183,7 +183,7 @@ class TypeChecker:
     def _extract_function_signature(
         self, environment: TypeEnvironment, node: Tree
     ) -> tuple[str, list[tuple[str, ChocoPyType]], ChocoPyType]:
-        name = node.children[0].value
+        name = self._token(node.children[0]).value
 
         parameters: list[tuple[str, ChocoPyType]] = []
 
@@ -194,7 +194,7 @@ class TypeChecker:
                 continue
 
             if isinstance(child, Tree) and child.data == "typed_variable":
-                parameter_name = child.children[0].value
+                parameter_name = self._token(child.children[0]).value
 
                 parameter_type = self.visit(environment, child.children[1])
 
@@ -205,6 +205,11 @@ class TypeChecker:
                 break
 
         return (name, parameters, return_type)
+
+    def _token(self, value: object) -> Token:
+        if not isinstance(value, Token):
+            raise TypeError(f"expected Token, got {type(value).__name__}")
+        return value
 
     def _install_builtins(self, environment: TypeEnvironment) -> None:
         environment.local.define("bool", BOOLEAN)
@@ -292,7 +297,7 @@ class TypeChecker:
     ) -> ChocoPyType:
         object_type = self.visit(environment, node.children[0])
 
-        attribute_name = node.children[1].value
+        attribute_name = self._token(node.children[1]).value
 
         if not isinstance(object_type, ClassType):
             self.diagnostics.error(
@@ -326,7 +331,7 @@ class TypeChecker:
     def visit_class_definition(
         self, environment: TypeEnvironment, node: Tree
     ) -> ChocoPyType:
-        class_name = node.children[0].value
+        class_name = self._token(node.children[0]).value
 
         class_symbol = environment.local.lookup(class_name)
 
@@ -381,7 +386,7 @@ class TypeChecker:
 
         left_type = self.visit(environment, node.children[0])
 
-        operator = node.children[1].children[0].value
+        operator = self._token(node.children[1].children[0]).value
 
         right_type = self.visit(environment, node.children[2])
 
@@ -456,7 +461,7 @@ class TypeChecker:
     def visit_for_statement(
         self, environment: TypeEnvironment, node: Tree
     ) -> ChocoPyType:
-        variable_token = node.children[0]
+        variable_token = self._token(node.children[0])
 
         iteration_expression = node.children[1]
 
@@ -485,7 +490,7 @@ class TypeChecker:
     def visit_function_call(
         self, environment: TypeEnvironment, node: Tree
     ) -> ChocoPyType:
-        name_token = node.children[0]
+        name_token = self._token(node.children[0])
 
         name = name_token.value
 
@@ -558,7 +563,7 @@ class TypeChecker:
     def visit_global_declaration(
         self, environment: TypeEnvironment, node: Tree
     ) -> ChocoPyType:
-        name = node.children[0].value
+        name = self._token(node.children[0]).value
 
         environment.local.global_names.add(name)
 
@@ -619,7 +624,7 @@ class TypeChecker:
         return ListType(element_type)
 
     def visit_literal(self, _: TypeEnvironment, node: Tree) -> ChocoPyType:
-        token = node.children[0]
+        token = self._token(node.children[0])
 
         if token.type in ("IDENTIFIER_STRING", "STRING"):
             return STRING
@@ -637,7 +642,7 @@ class TypeChecker:
     ) -> ChocoPyType:
         object_type = self.visit(environment, node.children[0])
 
-        method_name = node.children[1].value
+        method_name = self._token(node.children[1]).value
 
         arguments = node.children[2]
 
@@ -668,7 +673,7 @@ class TypeChecker:
     def visit_nonlocal_declaration(
         self, environment: TypeEnvironment, node: Tree
     ) -> ChocoPyType:
-        name = node.children[0].value
+        name = self._token(node.children[0]).value
 
         environment.local.nonlocal_names.add(name)
 
@@ -717,7 +722,7 @@ class TypeChecker:
 
         left_type = self.visit(environment, node.children[0])
 
-        operator = node.children[1].children[0].value
+        operator = self._token(node.children[1].children[0]).value
 
         right_type = self.visit(environment, node.children[2])
 
@@ -815,7 +820,7 @@ class TypeChecker:
 
         left_type = self.visit(environment, node.children[0])
 
-        operator = node.children[1].children[0].value
+        operator = self._token(node.children[1].children[0]).value
 
         right_type = self.visit(environment, node.children[2])
         if operator == "+":
@@ -854,7 +859,7 @@ class TypeChecker:
     ) -> ChocoPyType:
         object_type = self.visit(environment, node.children[0])
 
-        attribute_name = node.children[1].value
+        attribute_name = self._token(node.children[1]).value
 
         if not isinstance(object_type, ClassType):
             self.diagnostics.error(
@@ -877,7 +882,7 @@ class TypeChecker:
     def visit_target_identifier(
         self, environment: TypeEnvironment, node: Tree
     ) -> ChocoPyType:
-        name = node.children[0].value
+        name = self._token(node.children[0]).value
 
         if name in environment.local.global_names:
             symbol = environment.global_scope.lookup(name)
@@ -990,7 +995,7 @@ class TypeChecker:
     ) -> ChocoPyType:
         typed_variable, literal, *_ = node.children
 
-        name_token = typed_variable.children[0]
+        name_token = self._token(typed_variable.children[0])
 
         type_node = typed_variable.children[1]
 
